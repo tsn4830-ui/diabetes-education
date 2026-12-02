@@ -913,7 +913,7 @@ function loginCreate(){
     if(!isMMDD(bd)) return err.textContent="生日請輸入 4 位數月日，例如 0308。";
     const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), salt=Math.random().toString(36).slice(2,10);
     all[id]={name:nm,salt,pin:await hash(salt,p),bd:await hash(salt,"bd"+bd),save:null,endings:[],created:Date.now(),last:Date.now()};
-    accounts.save(all); login(id); done();
+    accounts.save(all); login(id); done(); gcEvent("dream-factory-new-player","夢工廠：建立新玩家");
   };
 }
 function loginForgot(id){
@@ -1202,9 +1202,12 @@ function pickEnding(){
   if(ok) return "steady";
   return "onward";
 }
+/* GoatCounter: count new players and endings (no cookies, no personal data) */
+function gcEvent(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:path,title:title,event:true});}catch(_){}}
 function finish(){
   const id=pickEnding(); const e=ENDINGS.find(x=>x.id===id);
   addEnding(id); clearSave();
+  gcEvent("dream-factory-ending-"+id,"夢工廠結局："+e.n);
   $("ending-body").innerHTML=`
    <div class="eyebrow">ENDING ・ ${ENDINGS.indexOf(e)+1} / ${ENDINGS.length}</div>
    <div class="ending-hero"><div>${charSVG(S.kind,"cheer")}</div>
@@ -1448,5 +1451,6 @@ $("title-chara").innerHTML=charSVG("tang","happy",true);
 { const c=store.get(CUR); if(c && accounts.load()[c]) ME=c; }
 show("title");
 </script>
+<script data-goatcounter="https://tsn4830.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
